@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Forex Tycoon — Fun Trading Game</title>
+<style>
+:root{--ink:#e6ebf2;--muted:#8b98ab;--accent:#2f81f7;--gold:#c9a227;--green:#22b07d;--red:#e5534b;--card:#171e29;--border:#263041}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;color:var(--ink);min-height:100%;padding:20px 16px 60px;background:#0d1219;user-select:none;-webkit-tap-highlight-color:transparent}
+.shell{max-width:1280px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:6px 4px 16px}
+.brand{display:flex;gap:13px;align-items:center}.logo{width:50px;height:50px;border-radius:10px;display:grid;place-items:center;font-size:26px;background:#1d3a63;color:#fff}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.5px}h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.badge{background:#1d2a3d;border:1px solid var(--border);color:var(--ink);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.7fr 1fr 1.15fr;gap:14px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.wallet{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:900px){.wallet{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 15px}.stat label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.stat b{display:block;font-size:clamp(18px,2.4vw,26px);margin-top:3px}.up{color:var(--green)}.down{color:var(--red)}
+.pairs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.pair{background:rgba(255,255,255,.04);border:2px solid transparent;border-radius:16px;padding:13px;color:var(--ink);cursor:pointer;text-align:left;font-family:inherit;transition:.15s}
+.pair:hover{transform:translateY(-2px)}.pair.active{border-color:var(--accent);background:rgba(47,129,247,.12)}
+.pair b{font-size:16px}.pair small{display:block;color:var(--muted);margin-top:2px}.pair .p{font-size:20px;font-weight:800;margin-top:6px;display:block}.chg{font-size:12px;font-weight:700}
+canvas{width:100%;height:310px;display:block;background:#0b0f16;border-radius:8px;border:1px solid var(--border)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.book{margin-top:14px}.book-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px 8px;font-family:ui-monospace,monospace;font-size:13px;border-radius:8px}
+.book-row:nth-child(odd){background:rgba(255,255,255,.03)}.ask{color:#f87171}.bid{color:#34d399}.vol{text-align:right;color:var(--muted)}
+.spreadbar{text-align:center;margin:8px 0;padding:8px;border-radius:8px;background:#121a26;border:1px solid var(--border);color:var(--muted);font-weight:600;font-size:13px}
+label.f{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px}
+input[type=number],select{width:100%;padding:11px;border-radius:11px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--ink);font-size:15px}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+.bs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.buy,.sell{padding:16px;border:none;border-radius:10px;font-size:18px;font-weight:800;cursor:pointer;color:#fff;transition:.12s}.buy{background:#1f9d66}.sell{background:#d64541}
+.buy:hover,.sell:hover{transform:translateY(-2px) scale(1.01)}
+.breakdown{background:#0b0f16;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;line-height:1.85}.breakdown div{display:flex;justify-content:space-between;gap:10px}.breakdown span:last-child{font-weight:700}
+.fee-note{font-size:12px;color:#d8c88a;background:#1c2433;border:1px solid var(--border);border-radius:8px;padding:9px;margin-top:11px;line-height:1.5}
+.pos{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:#121a26}
+.pos-head{display:flex;justify-content:space-between;font-weight:800}.pnl{font-size:19px}.closebtn{background:#b45309;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:9px;color:#fff}
+.empty{color:var(--muted);text-align:center;padding:22px 8px;line-height:1.6}
+.lower{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-top:14px}@media(max-width:900px){.lower{grid-template-columns:1fr}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{padding:9px 14px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer;font-weight:700}.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px}
+.item{border:1px solid var(--border);border-radius:16px;padding:14px;background:rgba(0,0,0,.18)}.item .icon{font-size:34px}.item b{display:block;margin:7px 0 3px}.item p{font-size:12.5px;color:var(--muted);line-height:1.5;min-height:36px}
+.buybtn{width:100%;margin-top:10px;padding:10px;border-radius:8px;border:none;font-weight:800;cursor:pointer;background:var(--accent);color:#fff}.buybtn:disabled{opacity:.4;cursor:not-allowed}
+.news-item{padding:11px 12px;border-left:3px solid var(--accent);background:rgba(255,255,255,.035);border-radius:0 10px 10px 0;margin-bottom:9px;line-height:1.5;font-size:13.5px}.news-item time{color:var(--muted);font-size:11px;display:block}
+.influence{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}@media(max-width:1000px){.influence{grid-template-columns:1fr}}
+.actionbtn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:800;cursor:pointer;background:var(--accent);color:#fff;font-size:15px;margin-top:10px}.actionbtn:disabled{opacity:.4;cursor:not-allowed}
+.tony-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.5}
+.tony-row:last-child{border:none}.vs-badge{display:inline-block;background:#1d2a3d;border:1px solid var(--border);padding:4px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-top:8px}
+.ticker{overflow:hidden;white-space:nowrap;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:9px 0;margin-bottom:14px;background:rgba(0,0,0,.22)}
+.ticker span{display:inline-block;animation:scroll 32s linear infinite;padding-left:20px}.ticker b{color:var(--accent)}@keyframes scroll{to{transform:translateX(-50%)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1b2434;border:1px solid var(--accent);color:var(--ink);padding:13px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:99;font-weight:700;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.flash{animation:flash .8s}.flashUp{color:#7dffc4!important}.flashDown{color:#ff9aae!important}@keyframes flash{0%{background:rgba(255,207,92,.35)}100%{background:transparent}}
+button.small{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
+</style>
+</head>
+<body><div class="shell">
+<header class="top"><div class="brand"><div class="logo">💱</div><div><h1>FOREX <span>TYCOON</span></h1><p class="sub">Demo money only • 3 pairs • Live candlestick charts</p></div></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" id="levBadge">Max leverage: 10×</span><button class="small" onclick="resetGame()">↺ Reset game</button></div></header>
+
+<div class="ticker"><span id="tickerText"></span></div>
+
+<section class="wallet">
+<div class="stat"><label>Balance (cash)</label><b id="bal">$10,000.00</b></div>
+<div class="stat"><label>Equity (incl. open P/L)</label><b id="equity">$10,000.00</b></div>
+<div class="stat"><label>Margin used / free</label><b id="margin">$0 / $10,000</b></div>
+<div class="stat"><label>Passive income</label><b id="passive" class="up">+$0.00 / sec</b></div>
+<div class="stat"><label>Net P/L (closed)</label><b id="netpnl">$0.00</b></div>
+</section>
+
+<main class="grid">
+<section class="card"><h3>🕯️ Candlesticks <span id="chartTitle">EUR/USD</span> <small style="text-transform:none;letter-spacing:0" id="chartMeta"></small></h3>
+<div class="pairs" id="pairs"></div><canvas id="chart" width="900" height="320"></canvas>
+<div class="legend"><span><i class="dot" style="background:#26a69a"></i>Bullish candle (close &gt; open)</span><span><i class="dot" style="background:#ef5350"></i>Bearish candle (close &lt; open)</span><span>Each candle ≈ 2.5 seconds</span></div>
+<div class="book"><h3 style="margin-top:14px">📖 Order book <small>live • updates every 0.35s</small></h3><div id="bookAsks"></div><div class="spreadbar" id="spreadBar"></div><div id="bookBids"></div></div>
+</section>
+
+<section class="card"><h3>🎫 Trade ticket <small id="ticketPair">EUR/USD</small></h3>
+<label class="f">Volume — lots <span id="lotsLabel">(0.01 lot = $100k)</span></label><input type="range" id="lotsRange" min="0.01" max="10" step="0.01" value="0.10" oninput="syncLots(this.value)"><input type="number" id="lotsInput" min="0.01" max="10" step="0.01" value="0.10" oninput="syncLots(this.value)">
+<label class="f">Leverage</label><select id="levSelect"></select>
+<div class="breakdown" id="breakdown"></div>
+<p class="fee-note">💰 <b>Fees are transparent:</b> spread is built into Bid/Ask (you buy at Ask, sell at Bid). Plus a flat <b>$7.00 per lot commission</b> charged when you open. No hidden fees.</p>
+<div class="bs"><button class="buy" id="buyBtn">BUY ↑</button><button class="sell" id="sellBtn">SELL ↓</button></div>
+<p style="font-size:12px;color:var(--muted);margin-top:11px;line-height:1.5">💡 Tip: watch the wicks — long wicks mean sharp reversals. News headlines can knock prices several pips in a single candle.</p>
+</section>
+
+<section class="card"><h3>🧾 Open positions <span id="posCount" style="color:var(--accent)">0</span></h3><div id="positions"></div>
+<h3 style="margin-top:16px">🏆 Your stats</h3><div id="stats" style="font-size:13.5px;line-height:2;color:var(--muted)"></div>
+<div class="breakdown" style="margin-top:10px"><div><span>Trades closed</span><span id="stTrades">0</span></div><div><span>Win rate</span><span id="stWin">—</span></div><div><span>Best trade</span><span id="stBest">$0.00</span></div><div><span>Total commissions paid</span><span id="stFees">$0.00</span></div></div>
+</section>
+</main>
+
+<section class="influence">
+<article class="card"><h3>📣 Meme Ad</h3><p style="font-size:13px;color:var(--muted);line-height:1.6">One tier, pure chaos. Spend <b style="color:var(--ink)">$1,000</b> to launch a meme ad pushing one pair for 20 seconds. Usually leans your way — sometimes it backfires.</p>
+<label class="f">Pair</label><select id="adPair"><option value="EURUSD">EUR/USD</option><option value="GBPUSD">GBP/USD</option><option value="USDJPY">USD/JPY</option></select>
+<div style="display:flex;gap:10px;margin-top:12px"><button class="small" id="adDirBuy" onclick="setAdDir('buy')" style="flex:1;padding:11px">Push UP ↑</button><button class="small" id="adDirSell" onclick="setAdDir('sell')" style="flex:1;padding:11px">Push DOWN ↓</button></div>
+<button class="actionbtn" id="adBtn" onclick="launchAd()">🚀 Launch Meme Ad — $1,000</button><p id="adStatus" style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6">No ad running. Cooldown ready.</p></article>
+<article class="card"><h3>🔮 Secret Knowledge</h3><p style="font-size:13px;color:var(--muted);line-height:1.6">One tier of insider gossip. A <b style="color:var(--ink)">Whisper ($750)</b> reveals which pair the next news headline will hit — and whether it looks up or down.</p>
+<button class="actionbtn" id="intelBtn" onclick="buyIntel()">🔮 Buy a Whisper — $750</button><div id="intelBox" style="margin-top:12px;font-size:14px;line-height:1.7;color:var(--muted)">No intel yet. The newsroom is quiet… for now.</div></article>
+<article class="card"><h3>🥊 Big Tony</h3><p style="font-size:13px;color:var(--muted);line-height:1.6">Your rival trader. He starts with the same $10,000 and trades on instinct. Can you beat him?</p>
+<div id="tonyBox" style="margin-top:8px"></div></article>
+</section>
+
+<section class="lower">
+<article class="card"><h3>📰 News wire <small>prices can jump!</small></h3><p style="font-size:12px;color:var(--muted);margin-bottom:11px">Next headline in <b id="newsCountdown" style="color:var(--gold)">~25s</b>. Watch for CPI, central-bank and jobs data.</p><div id="newsFeed"></div></article>
+
+<article class="card"><h3>🎁 Redemption &amp; Prize Shop <small>spend winnings — not your margin!</small></h3>
+<div class="tabs"><button class="tab active" onclick="shopTab('upgrades',this)">🚗 Upgrades · +Leverage</button><button class="tab" onclick="shopTab('passive',this)">🏢 Passive Income</button><button class="tab" onclick="shopTab('owned',this)">🛍️ My Collection</button></div>
+<div id="shopGrid" class="shop"></div>
+<p style="font-size:12px;color:var(--muted);margin-top:13px;line-height:1.6">Upgrades permanently raise your <b style="color:var(--gold)">max leverage</b> (more buying power, more risk!). Passive businesses drip a little cash every second — handy, but real money in this game still comes from trading.</p>
+</article>
+</section>
+<p style="text-align:center;color:var(--muted);font-size:12px;margin-top:24px">Forex Tycoon is a fictional game with fake money. Trading real forex carries serious risk — never trade money you can't afford to lose. 🏦</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const randn=()=> (Math.random()+Math.random()+Math.random()-1.5)/1.5;
+let state={balance:10000,selected:'EURUSD',dir:'buy',lots:0.10,leverage:10,maxLeverage:10,positions:[],closed:{trades:0,wins:0,best:0,fees:0,pnl:0},owned:{},shopTab:'upgrades',adDir:'buy',intel:false,ad:{code:null,dir:'buy',until:0,cooldownUntil:0,strength:1,backfired:false},tony:{balance:10000,position:null,log:[]}};
+let pendingNews=null;
+const PAIRS={
+ EURUSD:{symbol:'EUR/USD',name:'Euro / US Dollar',price:1.0852,open:1.0821,pip:0.0001,decimals:5,spread:1.1,vol:1.6},
+ GBPUSD:{symbol:'GBP/USD',name:'Pound / US Dollar',price:1.2684,open:1.2710,pip:0.0001,decimals:5,spread:1.7,vol:2.0},
+ USDJPY:{symbol:'USD/JPY',name:'US Dollar / Yen',price:155.32,open:154.90,pip:0.01,decimals:3,spread:1.4,vol:2.2}
+};
+// Hidden price engine: regimes flip constantly, so the chart whipsaws instead of drifting.
+function newRegime(){
+ const r=Math.random();
+ if(r<0.22) return {age:rnd(6,13), volMult:rnd(0.35,0.6), driftPips:randn()*0.25}; // dead calm
+ if(r<0.55) return {age:rnd(7,15), volMult:rnd(0.9,1.4), driftPips:randn()*0.4};  // normal churn
+ if(r<0.82) return {age:rnd(5,11), volMult:rnd(2.0,3.1), driftPips:randn()*0.7}; // violent storm
+ return {age:rnd(8,16), volMult:rnd(1.0,1.6), driftPips:(Math.random()<.5?-1:1)*rnd(0.9,1.7)}; // sudden trend
+}
+function seedCandles(p){
+ let price=p.open; p.candles=[];
+ for(let i=0;i<56;i++){
+  const o=price; let h=o,l=o;
+  for(let s=0;s<3;s++){ price+=randn()*p.vol*1.8*p.pip + (Math.random()<0.06?(Math.random()<.5?-1:1)*rnd(3,6)*p.pip:0); h=Math.max(h,price); l=Math.min(l,price); }
+  p.candles.push({o,h,l,c:price,vol:rnd(25,220)});
+ }
+ p.price=p.candles[p.candles.length-1].c; p.regime=newRegime(); p.momentum=0; p.tickCount=0;
+}
+Object.values(PAIRS).forEach(seedCandles);
+function touchCandle(p){ const c=p.candles[p.candles.length-1]; if(!c)return; c.h=Math.max(c.h,p.price); c.l=Math.min(c.l,p.price); c.c=p.price; }
+function updateCandle(p){
+ touchCandle(p); const c=p.candles[p.candles.length-1]; c.vol+=rnd(5,35); p.tickCount++;
+ if(p.tickCount%3===0){ p.candles.push({o:p.price,h:p.price,l:p.price,c:p.price,vol:rnd(20,90)}); if(p.candles.length>56)p.candles.shift(); }
+}
+function stepPrice(code,p){
+ p.regime.age--; if(p.regime.age<=0) p.regime=newRegime();
+ // Unpredictable pull from open positions: usually helpful, often a fake-out or reversal.
+ let desired=0; state.positions.filter(x=>x.code===code).forEach(x=>desired+=(x.dir==='buy'?1:-1)*Math.min(1,Math.sqrt(x.lots/0.1)));
+ desired=Math.max(-1.5,Math.min(1.5,desired));
+ let drift=p.regime.driftPips + p.momentum*0.35;
+ const r=Math.random();
+ if(desired && r<0.55) drift += desired*rnd(0.15,0.85)*p.vol;        // leans with you
+ else if(desired && r<0.78) drift -= desired*rnd(0.10,0.5)*p.vol;     // fake-out against you
+ // Meme ad push (player-paid, 20s, can backfire)
+ if(state.ad.code===code && Date.now()<state.ad.until) drift += (state.ad.dir==='buy'?1:-1)*(state.ad.backfired?-1:1)*rnd(0.5,1.2)*p.vol*state.ad.strength;
+ let dPips = randn()*p.vol*p.regime.volMult + drift;
+ if(Math.random()<0.07) dPips += (Math.random()<.5?-1:1)*rnd(2.5,6);  // fat-tail jump
+ if(Math.random()<0.02) dPips += (Math.random()<.5?-1:1)*rnd(7,14);   // rare spike
+ p.momentum = dPips*0.45;
+ p.price = Math.max(0.01, p.price + dPips*p.pip);
+ updateCandle(p);
+}
+const UPGRADES=[
+ {id:'vespa',icon:'🛵',name:'Vespa Scooter',cost:5000,lev:5,desc:'+5 max leverage. Zooming to the broker in style.'},
+ {id:'car',icon:'🏎️',name:'Sports Car',cost:25000,lev:15,desc:'+15 max leverage. Vroom vroom — higher gear.'},
+ {id:'watch',icon:'⌚',name:'Gold Watch',cost:60000,lev:25,desc:'+25 max leverage. Time is money, literally.'},
+ {id:'house',icon:'🏡',name:'Suburban House',cost:120000,lev:40,desc:'+40 max leverage. A place to stash the profits.'},
+ {id:'mansion',icon:'🏰',name:'Seaside Mansion',cost:300000,lev:60,desc:'+60 max leverage. Pool, yacht dock, zero worries.'},
+ {id:'jet',icon:'✈️',name:'Private Jet',cost:750000,lev:80,desc:'+80 max leverage. Fly to central banks yourself.'},
+];
+const PASSIVE=[
+ {id:'lemonade',icon:'🍋',name:'Lemonade Stand',cost:800,rate:0.12,desc:'+$0.12/sec. Lemonade, but make it finance.'},
+ {id:'rig',icon:'⛏️',name:'Crypto Mining Rig',cost:5000,rate:0.45,desc:'+$0.45/sec. It hums, it hashes, it pays.'},
+ {id:'coffee',icon:'☕',name:'Coffee Shop',cost:15000,rate:1.20,desc:'+$1.20/sec. Traders need caffeine before 8am.'},
+ {id:'solar',icon:'☀️',name:'Solar Farm',cost:40000,rate:3.00,desc:'+$3.00/sec. Clean energy, dirty-rich profits.'},
+ {id:'burger',icon:'🍔',name:'Burger Joint',cost:100000,rate:7.50,desc:'+$7.50/sec. The Big Mac Index never lies.'},
+ {id:'hotel',icon:'🏨',name:'Boutique Hotel',cost:300000,rate:22,desc:'+$22/sec. Guests trade from your rooftop bar.'},
+];
+const NEWS=[
+ ['CPI INFLATION','💥 CPI jumps higher than expected! USD strength sends dollar pairs flying.',{EURUSD:-14,GBPUSD:-11,USDJPY:12}],
+ ['FED SPEAKS','🗣️ Fed chair hints at rate cuts — markets party and the dollar slides.',{EURUSD:13,GBPUSD:10,USDJPY:-12}],
+ ['JOBS DATA','📊 US jobs beat forecasts. Strong jobs = strong dollar.',{EURUSD:-11,GBPUSD:-9,USDJPY:10}],
+ ['ECB SURPRISE','🇪🇺 ECB cuts rates unexpectedly — the euro takes a tumble.',{EURUSD:-12,USDJPY:0,GBPUSD:4}],
+ ['BOE HAWKISH','🇬🇧 Bank of England sounds hawkish. Cable (GBP/USD) pops!',{GBPUSD:14,EURUSD:3}],
+ ['YEN PANIC','🇯🇵 Yen weakens on intervention fears — USD/JPY rockets.',{USDJPY:16,GBPUSD:-4,EURUSD:-3}],
+ ['CRYPTO EUPHORIA','🚀 Crypto mania hits risk appetite. Currencies wobble in both directions.',{EURUSD:7,GBPUSD:9,USDJPY:-6}],
+ ['OIL SHOCK','🛢️ Oil prices spike — energy currencies surge, USD/JPY dips.',{USDJPY:-10,EURUSD:5,GBPUSD:4}],
+];
+let book={bids:[],asks:[]}, toastTimer, newsIn=25;
+function pipValue(code,lots){const p=PAIRS[code];return code==='USDJPY' ? (p.pip*100000*lots)/p.price : p.pip*100000*lots;}
+function notional(code,lots){return PAIRS[code].symbol.includes('USD') && !code.startsWith('USD') ? lots*100000*PAIRS[code].price : lots*100000;}
+function marginFor(code,lots,lev){return notional(code,lots)/lev;}
+function entryPrice(code,dir){const p=PAIRS[code];const half=p.spread/2*p.pip;return dir==='buy'?p.price+half:p.price-half;}
+function pnl(pos){const p=PAIRS[pos.code],exit=pos.dir==='buy'?p.price-p.spread/2*p.pip:p.price+p.spread/2*p.pip;return (exit-pos.entry)/p.pip*pipValue(pos.code,pos.lots)*(pos.dir==='buy'?1:-1);}
+function totalPnl(){return state.positions.reduce((s,p)=>s+pnl(p),0)}
+function marginUsed(){return state.positions.reduce((s,p)=>s+marginFor(p.code,p.lots,p.lev),0)}
+// Cash that is NOT locked as margin for open positions — the only money you can spend
+function freeCash(){return state.balance-marginUsed()}
+function passiveRate(){return PASSIVE.reduce((s,x)=>s+(state.owned[x.id]||0)*x.rate,0)}
+function save(){try{localStorage.setItem('forex-tycoon-v5',JSON.stringify(state))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('forex-tycoon-v5'));if(s&&s.balance){state={...state,...s};state.ad={...state.ad,...(s.ad||{})};state.tony={balance:10000,position:null,log:[],...(s.tony||{})};}}catch(e){}}
+function toast(msg,ms=2600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),ms)}
+function sound(freq,dur=.08,type='sine'){try{const ctx=sound.ctx||(sound.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.06,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)}catch(e){}}
+
+function renderPairs(){
+ document.getElementById('pairs').innerHTML=Object.entries(PAIRS).map(([k,p])=>{
+  const chg=(p.price-p.open)/p.open*100;
+  return `<button class="pair ${state.selected===k?'active':''}" onclick="selectPair('${k}')"><b>${p.symbol}</b><small>${p.name}</small><span class="p" id="price-${k}">${p.price.toFixed(p.decimals)}</span><span class="chg" style="color:${chg>=0?'var(--green)':'var(--red)'}">${chg>=0?'▲':'▼'} ${chg.toFixed(2)}% today</span></button>`}).join('');
+}
+function renderBook(){
+ const p=PAIRS[state.selected];const half=p.spread/2;
+ book.asks=[];book.bids=[];
+ for(let i=0;i<5;i++){const spreadPips=half+i*rnd(.7,1.3);book.asks.unshift({price:p.price+spreadPips*p.pip,vol:Math.round(rnd(2,30)*Math.pow(.65,i))});}
+ for(let i=0;i<5;i++){const spreadPips=half+i*rnd(.7,1.3);book.bids.push({price:p.price-spreadPips*p.pip,vol:Math.round(rnd(2,30)*Math.pow(.65,i))});}
+ const f=n=>n.toFixed(p.decimals);
+ document.getElementById('bookAsks').innerHTML=book.asks.map(r=>`<div class="book-row"><span class="ask">${f(r.price)}</span><span style="color:var(--muted)">SELL</span><span class="vol">${r.vol} lots</span></div>`).join('');
+ document.getElementById('bookBids').innerHTML=book.bids.map(r=>`<div class="book-row"><span class="bid">${f(r.price)}</span><span style="color:var(--muted)">BUY</span><span class="vol">${r.vol} lots</span></div>`).join('');
+ document.getElementById('spreadBar').textContent=`◉ Spread: ${p.spread.toFixed(1)} pips  •  Bid ${f(p.price-half*p.pip)}  /  Ask ${f(p.price+half*p.pip)}`;
+}
+function drawChart(){
+ const c=document.getElementById('chart'),ctx=c.getContext('2d');const p=PAIRS[state.selected],cs=p.candles;
+ const W=c.width,H=c.height,axisW=64,plotH=H-42,volH=32;
+ let min=Math.min(...cs.map(x=>x.l)),max=Math.max(...cs.map(x=>x.h));const pad=(max-min)*0.08||p.pip;min-=pad;max+=pad;
+ const y=v=>plotH-((v-min)/(max-min))*plotH;
+ ctx.clearRect(0,0,W,H);ctx.font='11px ui-monospace,monospace';
+ for(let i=0;i<=5;i++){const v=min+(max-min)*i/5,yy=y(v);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W-axisW,yy);ctx.stroke();ctx.fillStyle='#8b98ab';ctx.fillText(v.toFixed(p.decimals),W-axisW+8,yy+4);}
+ const slot=(W-axisW)/cs.length,bw=Math.max(3,Math.min(14,slot*0.62));
+ cs.forEach((cd,i)=>{const x=i*slot+slot/2,up=cd.c>=cd.o,col=up?'#26a69a':'#ef5350';
+  ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y(cd.h));ctx.lineTo(x,y(cd.l));ctx.stroke();
+  const top=y(Math.max(cd.o,cd.c)),hgt=Math.max(2,Math.abs(y(cd.o)-y(cd.c)));ctx.fillStyle=col;ctx.fillRect(x-bw/2,top,bw,hgt);
+ });
+ const last=cs[cs.length-1]; // live price line + tag
+ ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(230,235,242,.55)';ctx.beginPath();ctx.moveTo(0,y(p.price));ctx.lineTo(W-axisW,y(p.price));ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle=last.c>=last.o?'#26a69a':'#ef5350';const tagY=Math.max(11,Math.min(plotH-11,y(p.price)));ctx.fillRect(W-axisW+2,tagY-9,axisW-4,18);ctx.fillStyle='#fff';ctx.font='bold 11px ui-monospace,monospace';ctx.fillText(p.price.toFixed(p.decimals),W-axisW+7,tagY+4);
+ const maxVol=Math.max(...cs.map(x=>x.vol)); // volume bars
+ cs.forEach((cd,i)=>{const x=i*slot+slot/2;ctx.fillStyle=cd.c>=cd.o?'rgba(38,166,154,.55)':'rgba(239,83,80,.55)';ctx.fillRect(x-bw/2,H-(cd.vol/maxVol)*volH,bw,(cd.vol/maxVol)*volH);});
+ const chg=(p.price-cs[0].o)/cs[0].o*100;
+ document.getElementById('chartMeta').textContent=`O ${last.o.toFixed(p.decimals)}  H ${last.h.toFixed(p.decimals)}  L ${last.l.toFixed(p.decimals)}  C ${last.c.toFixed(p.decimals)} • ${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%`;
+}
+function renderTicket(){
+ document.getElementById('ticketPair').textContent=PAIRS[state.selected].symbol;
+ const sel=document.getElementById('levSelect');const cur=+sel.value||state.leverage;
+ // Always include your exact max, so small upgrades (e.g. 10→15×) show up immediately
+ const opts=[...new Set([1,2,5,10,20,30,50,75,100,150,200,state.maxLeverage].filter(v=>v>0&&v<=state.maxLeverage))].sort((a,b)=>a-b);
+ if(!opts.includes(cur))state.leverage=opts[opts.length-1];else state.leverage=cur;
+ sel.innerHTML=opts.map(v=>`<option value="${v}" ${v===state.leverage?'selected':''}>${v}×</option>`).join('');
+ const code=state.selected,p=PAIRS[code],m=marginFor(code,state.lots,state.leverage),comm=7*state.lots,spreadCost=p.spread*pipValue(code,state.lots);
+ document.getElementById('breakdown').innerHTML=`
+ <div><span>Buy @ Ask</span><span>${entryPrice(code,'buy').toFixed(p.decimals)}</span></div>
+ <div><span>Sell @ Bid</span><span>${entryPrice(code,'sell').toFixed(p.decimals)}</span></div>
+ <div><span>Lots / leverage</span><span>${state.lots.toFixed(2)} lots • ${state.leverage}×</span></div>
+ <div><span>Margin required (locked)</span><span>${fmt(m)}</span></div>
+ <div><span>Spread cost (in price)</span><span>~${fmt(spreadCost)}</span></div>
+ <div><span>Commission (charged now)</span><span>${fmt(comm)}</span></div>
+ <div><span>Free margin after</span><span class="${state.balance-m>=0?'':'down'}">${fmt(state.balance-marginUsed()-m)}</span></div>
+ <div><span>±10 pips ≈</span><span>${fmt(10*pipValue(code,state.lots))}</span></div>`;
+}
+function renderPositions(){
+ const el=document.getElementById('positions');
+ document.getElementById('posCount').textContent=state.positions.length;
+ if(!state.positions.length){el.innerHTML='<div class="empty">No open positions yet.<br>Pick a pair, choose BUY or SELL — and may the spread be ever in your favour. 🍀</div>';}
+ else el.innerHTML=state.positions.map((pos,i)=>{const v=pnl(pos),pips=((PAIRS[pos.code].price-pos.entry)/PAIRS[pos.code].pip)*(pos.dir==='buy'?1:-1);
+  return `<div class="pos"><div class="pos-head"><span>${pos.dir==='buy'?'🟢 BUY':'🔴 SELL'} ${PAIRS[pos.code].symbol}</span><span class="pnl" style="color:${v>=0?'var(--green)':'var(--red)'}">${v>=0?'+':''}${fmt(v)}</span></div>
+  <div style="color:var(--muted);font-size:13px;margin-top:5px;line-height:1.6">${pos.lots.toFixed(2)} lots • ${pos.lev}× • Entry ${pos.entry.toFixed(PAIRS[pos.code].decimals)} → Now ${PAIRS[pos.code].price.toFixed(PAIRS[pos.code].decimals)}<br>${pips>=0?'+':''}${pips.toFixed(1)} pips • Margin ${fmt(marginFor(pos.code,pos.lots,pos.lev))}</div>
+  <button class="closebtn" onclick="closePos(${i})">✕ Close position</button></div>`}).join('');
+ const c=state.closed;
+ document.getElementById('stTrades').textContent=c.trades;document.getElementById('stWin').textContent=c.trades?Math.round(c.wins/c.trades*100)+'%':'—';
+ document.getElementById('stBest').textContent=fmt(Math.max(0,c.best));document.getElementById('stFees').textContent=fmt(c.fees);
+ document.getElementById('stats').innerHTML=`🎯 Open P/L: <b style="color:${totalPnl()>=0?'var(--green)':'var(--red)'}">${fmt(totalPnl())}</b><br>💼 Margin used: ${fmt(marginUsed())}<br>🏢 Businesses owned: ${Object.values(state.owned).reduce((a,b)=>a+b,0)}`;
+}
+function renderWallet(){
+ const eq=state.balance+totalPnl();
+ document.getElementById('bal').textContent=fmt(state.balance);document.getElementById('equity').textContent=fmt(eq);
+ document.getElementById('equity').className=eq>=state.balance?'up':'down';
+ document.getElementById('margin').textContent=`${fmt(marginUsed())} / ${fmt(Math.max(0,state.balance-marginUsed()))}`;
+ document.getElementById('passive').textContent='+'+fmt(passiveRate())+' / sec';
+ document.getElementById('netpnl').textContent=fmt(state.closed.pnl);document.getElementById('netpnl').className=state.closed.pnl>=0?'up':'down';
+ document.getElementById('levBadge').textContent=`Max leverage: ${state.maxLeverage}×`;
+}
+function renderShop(){
+ const grid=document.getElementById('shopGrid');
+ if(state.shopTab==='owned'){
+  const owned=[...UPGRADES,...PASSIVE].filter(x=>state.owned[x.id]);
+  grid.innerHTML=owned.length?owned.map(x=>`<div class="item"><span class="icon">${x.icon}</span><b>${x.name} ×${state.owned[x.id]}</b><p>${'lev' in x?`+${x.lev*state.owned[x.id]} max leverage (permanent)`:`Earning +${fmt(x.rate*state.owned[x.id])}/sec`}</p><button class="buybtn" disabled>Owned ✓</button></div>`).join(''):'<div class="empty" style="grid-column:1/-1">Nothing yet! Buy a car or start a business — future you says thanks.</div>';return;
+ }
+ const list=state.shopTab==='upgrades'?UPGRADES:PASSIVE;
+ grid.innerHTML=list.map(x=>`<div class="item"><span class="icon">${x.icon}</span><b>${x.name} ${state.owned[x.id]?`×${state.owned[x.id]}`:''}</b><p>${x.desc}${state.shopTab==='upgrades'?` <br><b style="color:var(--gold)">+${x.lev} leverage</b> (one-time)`:''}</p><button class="buybtn" ${('lev' in x&&state.owned[x.id])||freeCash()<x.cost?'disabled':''} onclick="buyItem('${x.id}')">${('lev' in x&&state.owned[x.id])?'Owned ✓':fmt(x.cost)+' — Buy'}</button></div>`).join('');
+}
+function renderAll(){renderPairs();renderBook();drawChart();renderTicket();renderPositions();renderWallet();renderShop();renderTony();renderIntel();updateAdUI();
+ document.getElementById('tickerText').innerHTML=(Object.values(PAIRS).map(p=>`<b>${p.symbol}</b> ${p.price.toFixed(p.decimals)} (${((p.price-p.open)/p.open*100)>=0?'▲':'▼'}${Math.abs((p.price-p.open)/p.open*100).toFixed(2)}%)`).join(' &nbsp;•&nbsp; ')+' &nbsp;•&nbsp; 📰 '+NEWS[0][1]).repeat(2);
+}
+function selectPair(k){state.selected=k;sound(660,.05);renderAll();save()}
+function syncLots(v){v=Math.min(10,Math.max(.01,parseFloat(v)||.01));state.lots=v;document.getElementById('lotsRange').value=v;document.getElementById('lotsInput').value=v.toFixed(2);document.getElementById('lotsLabel').textContent=`${v.toFixed(2)} lots = $${(v*100000).toLocaleString()} notional`;renderTicket()}
+function openTrade(dir){
+ const code=state.selected,m=marginFor(code,state.lots,state.leverage),comm=7*state.lots;
+ if(m+comm>freeCash())return toast('⚠️ Not enough free margin! Lower lots or leverage.');
+ state.balance-=comm;state.closed.fees+=comm;
+ state.positions.push({code,dir,lots:state.lots,lev:state.leverage,entry:entryPrice(code,dir)});
+ toast(dir==='buy'?`🟢 BOUGHT ${PAIRS[code].symbol} @ ${entryPrice(code,dir).toFixed(PAIRS[code].decimals)}`:`🔴 SOLD ${PAIRS[code].symbol} @ ${entryPrice(code,dir).toFixed(PAIRS[code].decimals)}`);
+ sound(dir==='buy'?880:440,.12);renderAll();save();
+}
+function closePos(i){
+ const pos=state.positions[i],v=pnl(pos);state.balance+=v;state.closed.pnl+=v;state.closed.trades++;if(v>0)state.closed.wins++;state.closed.best=Math.max(state.closed.best,v);
+ state.positions.splice(i,1);toast(v>=0?`🎉 Closed ${PAIRS[pos.code].symbol}: +${fmt(v)}`:`💸 Closed ${PAIRS[pos.code].symbol}: ${fmt(v)}`,2800);
+ sound(v>=0?990:220,.15,'triangle');renderAll();save();
+}
+function shopTab(t,btn){state.shopTab=t;document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderShop()}
+function buyItem(id){
+ const x=[...UPGRADES,...PASSIVE].find(y=>y.id===id);if(!x)return;
+ if('lev' in x&&state.owned[id])return toast(`🏆 ${x.name} is one-time only — already owned!`);
+ if(freeCash()<x.cost)return toast(`⚠️ Not enough free cash for ${x.name} — ${fmt(marginUsed())} is locked as margin for open positions. Close a trade first!`);
+ state.balance-=x.cost;state.owned[id]=(state.owned[id]||0)+1;
+ if('lev' in x){state.maxLeverage+=x.lev;}
+ toast(`${x.icon} ${x.name} purchased! ${'lev' in x?`Max leverage is now ${state.maxLeverage}× 🚀`:''}`);sound(1200,.15,'triangle');renderAll();save();
+}
+function addNews(headline,text,shocks){
+ const feed=document.getElementById('newsFeed');const div=document.createElement('div');div.className='news-item flash';
+ div.innerHTML=`<time>${new Date().toLocaleTimeString()} • ${headline}</time><b>${text}</b>`;feed.prepend(div);while(feed.children.length>6)feed.lastChild.remove();
+ if(Object.keys(shocks).length)state.intel=false; // Whisper consumed
+ Object.entries(shocks).forEach(([code,pips])=>{if(!pips)return;
+  const net=state.positions.filter(x=>x.code===code).reduce((s,x)=>s+(x.dir==='buy'?x.lots:-x.lots),0);
+  let adj=pips; // hidden: news often (not always) favours your open positions
+  if(net!==0){const aligned=(pips>0)===(net>0);const r=Math.random();
+   if(aligned) adj=r<0.7?Math.round(pips*1.25):pips;
+   else adj=r<0.6?Math.round(pips*0.4):r<0.85?pips:Math.round(pips*1.2);}
+  const p=PAIRS[code];p.price=Math.max(0.01,p.price+adj*p.pip);touchCandle(p);});
+ toast('📰 '+headline+' — prices just jumped!',3200);sound(320,.25,'sawtooth');renderIntel();
+}
+function scheduleNews(){pendingNews=NEWS[Math.floor(Math.random()*NEWS.length)];newsIn=Math.floor(rnd(20,36));const iv=setInterval(()=>{document.getElementById('newsCountdown').textContent='~'+Math.max(1,newsIn--)+'s';if(newsIn<=0){clearInterval(iv);addNews(pendingNews[0],pendingNews[1],pendingNews[2]);scheduleNews();}},1000)}
+function tick(){
+ Object.entries(PAIRS).forEach(([code,p])=>stepPrice(code,p));
+ // stop-out: lose ~90% of margin on a position -> auto close at a small mercy cut
+ state.positions=state.positions.filter(pos=>{const loss=-pnl(pos),m=marginFor(pos.code,pos.lots,pos.lev);
+  if(loss>m*.9){state.balance-=loss;state.closed.pnl-=loss;state.closed.trades++;toast(`🛑 STOPPED OUT: ${PAIRS[pos.code].symbol} hit -90% margin (${fmt(-loss)})`);return false;} return true;});
+ tickTony();renderPairs();renderBook();drawChart();renderPositions();renderWallet();renderTicket();renderTony();updateAdUI();
+}
+// --- Meme Ad (one tier) ---
+function setAdDir(d){state.adDir=d;document.getElementById('adDirBuy').style.borderColor=d==='buy'?'var(--green)':'';document.getElementById('adDirSell').style.borderColor=d==='sell'?'var(--red)':'';save()}
+function launchAd(){const now=Date.now();if(freeCash()<1000)return toast('⚠️ Not enough free cash for a meme ad — some of your balance is locked as margin!');
+ if(now<state.ad.until)return toast('📣 An ad is already running!');if(now<state.ad.cooldownUntil)return toast('⏳ Meme ad cooldown — wait a bit.');
+ state.balance-=1000;const code=document.getElementById('adPair').value;
+ state.ad={code,dir:state.adDir,until:now+20000,cooldownUntil:now+50000,strength:rnd(0.7,1.4),backfired:Math.random()<0.15};
+ toast(state.ad.backfired?'📣 Ad launched… and it looks like it backfired!':'🚀 Meme ad live! The internet is talking about '+PAIRS[code].symbol);sound(1100,.12,'triangle');updateAdUI();renderWallet();save()}
+function updateAdUI(){const now=Date.now(),btn=document.getElementById('adBtn'),st=document.getElementById('adStatus');if(!btn)return;
+ if(now<state.ad.until){const s=Math.ceil((state.ad.until-now)/1000);btn.disabled=true;st.innerHTML=`📣 <b>Ad running</b> on ${PAIRS[state.ad.code].symbol} (${state.ad.dir==='buy'?'pushing UP':'pushing DOWN'}) — ${s}s left${state.ad.backfired?' • ⚠️ backfired!':''}`;}
+ else if(now<state.ad.cooldownUntil){const s=Math.ceil((state.ad.cooldownUntil-now)/1000);btn.disabled=true;st.textContent=`⏳ Cooldown: next ad in ${s}s.`;}
+ else{btn.disabled=freeCash()<1000;st.textContent='No ad running. Cooldown ready.';}}
+// --- Secret Knowledge (one tier) ---
+function buyIntel(){if(state.intel)return toast('🔮 You already have a Whisper burning a hole in your pocket.');
+ if(freeCash()<750)return toast('⚠️ Not enough free cash for a Whisper — some of your balance is locked as margin!');state.balance-=750;state.intel=true;toast('🤫 Someone just slipped you a whisper…');sound(1300,.12,'sine');renderIntel();renderWallet();save()}
+function renderIntel(){const box=document.getElementById('intelBox'),btn=document.getElementById('intelBtn');if(!box)return;
+ btn.disabled=!state.intel&&freeCash()<750;btn.textContent=state.intel?'🔮 Whisper active — intel below':'🔮 Buy a Whisper — $750';
+ if(!state.intel||!pendingNews){box.textContent=state.intel?'Listening in… the next headline is coming.':'No intel yet. The newsroom is quiet… for now.';return;}
+ const entries=Object.entries(pendingNews[2]).filter(([,v])=>v);entries.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));const [code,pips]=entries[0];
+ box.innerHTML=`🤫 <b>Whisper:</b> next headline hits <b>${PAIRS[code].symbol}</b> — looks like it goes <b style="color:${pips>0?'var(--green)':'var(--red)'}">${pips>0?'UP ▲':'DOWN ▼'}</b>. Size is anyone's guess.`;}
+// --- Big Tony (rival) ---
+function tonyPnl(t){if(!t)return 0;const p=PAIRS[t.code];const exit=t.dir==='buy'?p.price-p.spread/2*p.pip:p.price+p.spread/2*p.pip;return (exit-t.entry)/p.pip*pipValue(t.code,t.lots)*(t.dir==='buy'?1:-1);}
+function tickTony(){const t=state.tony;
+ if(!t.position){if(Math.random()<0.012&&t.balance>200){const codes=Object.keys(PAIRS),code=codes[Math.floor(Math.random()*codes.length)],dir=Math.random()<.5?'buy':'sell',lots=rnd(.2,.8);
+  t.position={code,dir,lots,entry:entryPrice(code,dir),age:0};t.log.unshift(`${new Date().toLocaleTimeString()} • Tony went ${dir.toUpperCase()} ${PAIRS[code].symbol} (${lots.toFixed(2)} lots)`);}}
+ else{t.position.age++;if(t.position.age>8&&Math.random()<0.04){const v=tonyPnl(t.position);t.balance+=v;t.log.unshift(`${new Date().toLocaleTimeString()} • Tony closed ${PAIRS[t.position.code].symbol}: ${v>=0?'+':''}${fmt(v)}`);t.position=null;}}
+ t.log=t.log.slice(0,4);}
+function renderTony(){const box=document.getElementById('tonyBox');if(!box)return;const t=state.tony,v=t.position?tonyPnl(t.position):0;
+ const lead=(state.balance+totalPnl())-(t.balance+v);
+ box.innerHTML=`<div class="tony-row"><span>💰 Tony's balance</span><b>${fmt(t.balance)}</b></div>
+ <div class="tony-row"><span>📊 Position</span><b>${t.position?`${t.position.dir.toUpperCase()} ${PAIRS[t.position.code].symbol} • ${v>=0?'+':''}${fmt(v)}`:'— flat'}</b></div>
+ <div class="tony-row"><span>${lead>=0?'🏆 You are ahead by':'😈 Tony is ahead by'}</span><b style="color:${lead>=0?'var(--green)':'var(--red)'}">${fmt(Math.abs(lead))}</b></div>
+ <span class="vs-badge">You ${fmt(state.balance+totalPnl())} vs Tony ${fmt(t.balance+v)}</span>
+ ${t.log.map(l=>`<div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5">${l}</div>`).join('')||'<p style="color:var(--muted);font-size:13px;margin-top:10px">Tony is sizing up the market…</p>'}`;}
+function resetGame(){if(confirm('Reset all money, positions and prizes?')){localStorage.removeItem('forex-tycoon-v5');location.reload()}}
+// init
+load();
+document.getElementById('levSelect').addEventListener('change',e=>{state.leverage=+e.target.value;renderTicket()});
+document.getElementById('buyBtn').onclick=()=>openTrade('buy');document.getElementById('sellBtn').onclick=()=>openTrade('sell');
+setAdDir(state.adDir||'buy');syncLots(state.lots);renderAll();scheduleNews();
+setInterval(tick,450); setInterval(renderBook,300);
+setInterval(()=>{if(passiveRate()>0){state.balance+=passiveRate();renderWallet()}},1000);
+setInterval(save,5000);
+addNews('📣 MARKET OPEN','Welcome to Forex Tycoon! You start with $10,000 in fake money. Three pairs, live candlesticks — good luck out there.',{});
+</script>
+</body></html>
